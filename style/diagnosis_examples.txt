@@ -1,0 +1,31 @@
+Coronary artery disease with double vessel disease status post percutaneous transluminal coronary angioplasty and stenting to left anterior descending artery
+Coronary artery disease with non-ST elevation myocardial infarction, ischemic cardiomyopathy, and congestive heart failure, New York Heart Association functional class IV
+Acute decompensated heart failure, New York Heart Association functional class III
+Severe pulmonary congestion, probably due to left side heart failure and chronic obstructive pulmonary disease
+Persistent atrial fibrillation with rapid ventricular response
+High degree atrioventricular block status post permanent pacemaker implantation
+Deep vein thrombosis under anticoagulation therapy
+Chronic obstructive pulmonary disease with acute exacerbation and secondary infection
+Community acquired pneumonia, right upper lobe with sepsis syndrome
+Acute respiratory failure caused by healthcare-associated pneumonia, left lower lobe with sepsis syndrome status post endotracheal tube intubation with successful weaning
+Hospital-acquired pneumonia, bilateral lower lobes with severe sepsis, complicated with acute hypercapnic respiratory failure status post bilevel positive airway pressure support, metabolic encephalopathy, liver function impairment, acute renal failure and lactic acidosis
+Chronic renal failure in uremic status on maintenance hemodialysis complicated with fluid overload with respiratory distress
+Chronic kidney disease, stage 3
+Upper gastrointestinal tract bleeding, suspected stress ulcer related
+Gastric ulcer with active bleeding status post endoscopic injection therapy complicated with prerenal azotemia and hypovolemic shock
+Viral hepatitis C related liver cirrhosis, Child-Pugh class B (Child-Pugh score 7), complicated with esophageal varices with red color signs status post endoscopic variceal ligation, splenomegaly, thrombocytopenia, hypoalbuminemia and coagulopathy
+Common bile duct stones with acute cholangitis, obstructive jaundice and reactive hepatitis status post endoscopic retrograde cholangiopancreatography and endoscopic sphincterotomy with stone removal
+Acute pancreatitis with pseudocyst formation
+Anorexia, body weight loss and high carcinoembryonic antigen level, nature to be determined, suspected gastrointestinal tract malignancy
+Adenocarcinoma of lung, left lower lobe with malignant pleural effusion, cT2aN3M1a, stage IV status post target therapy with gefitinib, Eastern Cooperative Oncology Group performance status 1
+Normocytic anemia, suspected chronic kidney disease related
+Normocytic anemia, favor anemia of chronic inflammation
+Hospital-acquired catheter-associated Enterobacter cloacae urinary tract infection with sepsis syndrome
+Liver abscess with sepsis status post percutaneous tube drainage (abscess culture: Klebsiella pneumoniae and Pseudomonas aeruginosa)
+Type 2 diabetes mellitus with poor control
+Type 2 diabetes mellitus with diabetic nephropathy
+Hypothyroidism under levothyroxine treatment
+Old multiple cerebral infarcts with vascular dementia in bedridden status
+Seizure attack, favor septic shock with hypoxic encephalopathy related
+Delirium, suspected electrolyte imbalance related
+Acute vertigo, rule out benign paroxysmal positional vertigo
