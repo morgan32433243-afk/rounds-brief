@@ -1,3 +1,4 @@
+import fcntl
 import json
 import os
 import sys
@@ -6,6 +7,7 @@ import unittest
 from datetime import date, datetime
 from email.message import EmailMessage
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ["ROUNDS_NO_DISCORD"] = "1"
@@ -55,13 +57,18 @@ class TestPure(unittest.TestCase):
     def test_prompts_include_handbook_examples(self):
         self.assertIn("Child-Pugh class B (Child-Pugh score 7)", rb.SYNTHESIS_PROMPT)
         self.assertNotIn("<<", rb.ANALYSIS_PROMPT)
+        for prompt in (rb.ANALYSIS_PROMPT, rb.SYNTHESIS_PROMPT):
+            self.assertIn("建議追蹤檢驗／檢查：", prompt)
+            self.assertIn("出院條件：", prompt)
 
 
-    def test_diagnoses_in_separate_box(self):
+    def test_each_bed_has_four_ordered_clinical_sections(self):
         brief = ("# 每日報告 2026-12-11\n\n**今日優先**：\n- A床 x\n\n**A｜CAP**\n更新診斷：\n"
                  "1. Community acquired pneumonia\n2. Acute kidney injury on chronic kidney disease stage 3b,\n"
-                 "   suspected prerenal\n- 修改：+AKI\n- 抽血重點：Cr 2.8\n\n**B｜UGIB**\n更新診斷：\n"
-                 "1. Upper gastrointestinal tract bleeding\n- 修改：無\n\n*AI 整理，需醫師確認*")
+                 "   suspected prerenal\n- 修改：+AKI\n- 抽血重點：Cr 2.8\n- ⚠️ 注意：A attention\n"
+                 "- 建議追蹤檢驗／檢查：A follow-up\n- 出院條件：A discharge\n\n**B｜UGIB**\n更新診斷：\n"
+                 "1. Upper gastrointestinal tract bleeding\n- 修改：無\n- ⚠️ 注意：B attention\n"
+                 "- 建議追蹤檢驗／檢查：B follow-up\n- 出院條件：B discharge\n\n*AI 整理，需醫師確認*")
         beds, rest = rb.split_diagnoses(brief)
         self.assertEqual([b for b, _ in beds], ["A", "B"])
         self.assertEqual(beds[0][1][1], "*. Acute kidney injury on chronic kidney disease stage 3b, suspected prerenal")
@@ -69,15 +76,108 @@ class TestPure(unittest.TestCase):
         self.assertIn("- 修改：+AKI", rest)
         plain, html = rb.compose_report([brief], [], "每日報告 2026-12-11")
         self.assertLess(plain.index(rb.DX_TITLE), plain.index("今日優先"))
+        a_start = plain.index("【A】")
+        b_start = plain.index("【B】")
+        a_block = plain[a_start:b_start]
+        self.assertLess(a_block.index("1. 診斷"), a_block.index("2. 該注意事項"))
+        self.assertLess(a_block.index("2. 該注意事項"), a_block.index("3. 建議追蹤的檢驗／檢查"))
+        self.assertLess(a_block.index("3. 建議追蹤的檢驗／檢查"), a_block.index("4. 出院條件"))
+        self.assertIn("A attention", a_block)
+        self.assertIn("A follow-up", a_block)
+        self.assertIn("A discharge", a_block)
+        self.assertNotIn("B attention", a_block)
+        self.assertNotIn("## ⚠️ 該注意事項", plain)
         self.assertEqual(plain.count("# 每日報告"), 1)
+        html_a = html.index(">A</p>")
+        html_b = html.index(">B</p>")
+        html_a_block = html[html_a:html_b]
+        self.assertLess(html_a_block.index("<strong>1. 診斷</strong>"),
+                        html_a_block.index("<strong>2. 該注意事項</strong>"))
+        self.assertLess(html_a_block.index("<strong>2. 該注意事項</strong>"),
+                        html_a_block.index("<strong>3. 建議追蹤的檢驗／檢查</strong>"))
+        self.assertLess(html_a_block.index("<strong>3. 建議追蹤的檢驗／檢查</strong>"),
+                        html_a_block.index("<strong>4. 出院條件</strong>"))
+        self.assertIn("A follow-up", html_a_block)
+        self.assertIn("A discharge", html_a_block)
         self.assertIn("border:2px solid", html)
         self.assertIn("*. Community acquired pneumonia\n*. Acute", html)
+        obsidian = rb.dx_obsidian(beds, rb.clinical_summary_entries([brief]))
+        obsidian_a = obsidian[obsidian.index("**A**"):obsidian.index("**B**")]
+        self.assertLess(obsidian_a.index("1. 診斷"), obsidian_a.index("2. 該注意事項"))
+        self.assertLess(obsidian_a.index("2. 該注意事項"), obsidian_a.index("3. 建議追蹤的檢驗／檢查"))
+        self.assertLess(obsidian_a.index("3. 建議追蹤的檢驗／檢查"), obsidian_a.index("4. 出院條件"))
+        self.assertIn("A attention", obsidian_a)
+        self.assertIn("A follow-up", obsidian_a)
+        self.assertIn("A discharge", obsidian_a)
+
+    def test_missing_fields_are_explicit_and_not_mismatched(self):
+        beds = [("A", ["*. Diagnosis A"]), ("B", ["*. Diagnosis B"])]
+        summaries = [("A", {}), ("B", {"attention": "B attention", "follow_up": "B lab", "discharge": "B discharge"})]
+        plain = rb.dx_plain(beds, summaries)
+        a_start, b_start = plain.index("【A】"), plain.index("【B】")
+        self.assertEqual(plain[a_start:b_start].count("未提供"), 3)
+        self.assertNotIn("B attention", plain[a_start:b_start])
+        self.assertIn("B attention", plain[b_start:])
+        self.assertIn("B lab", plain[b_start:])
+        self.assertIn("B discharge", plain[b_start:])
+
+    def test_duplicate_beds_preserve_summary_order_when_first_is_missing_fields(self):
+        beds = [("A", ["*. First encounter"]), ("A", ["*. Second encounter"])]
+        summaries = [("A", {}), ("A", {"attention": "second only"})]
+        paired = rb.paired_beds(beds, summaries)
+        self.assertEqual(paired[0][2:], ("未提供", "未提供", "未提供"))
+        self.assertEqual(paired[1][2:], ("second only", "未提供", "未提供"))
 
 
 class TestJobs(Base):
+    def test_poll_retries_due_report_after_five(self):
+        job = rb.create_job("A | CAP", datetime(2026, 12, 10, 18), "late")
+        meta = rb.load_meta(job); meta["status"] = "ready"; rb.save_meta(job, meta)
+        class AfterFive(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 11, 5, 10)
+        with patch.object(rb, "datetime", AfterFive), patch.object(rb, "fetch_new_handoffs"), \
+             patch.object(rb, "send") as send:
+            rb.poll()
+        send.assert_called_once_with(wait=False, today=date(2026, 12, 11))
+
+    def test_poll_does_not_send_before_five(self):
+        job = rb.create_job("A | CAP", datetime(2026, 12, 10, 18), "early")
+        meta = rb.load_meta(job); meta["status"] = "ready"; rb.save_meta(job, meta)
+        class BeforeFive(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 11, 4, 55)
+        with patch.object(rb, "datetime", BeforeFive), patch.object(rb, "fetch_new_handoffs"), \
+             patch.object(rb, "send") as send:
+            rb.poll()
+        send.assert_not_called()
+
     def test_blocked_job_never_analyzed(self):
         job = rb.create_job("姓名：王小明 CAP", datetime(2026, 12, 10, 18), "m1")
         self.assertEqual(rb.load_meta(job)["status"], "blocked")
+
+    def test_empty_job_sends_safe_failed_notification(self):
+        with patch.object(rb, "notify_discord") as notify:
+            job = rb.create_job("", datetime(2026, 12, 23, 17, 15), "empty")
+        self.assertEqual(rb.load_meta(job)["status"], "failed")
+        notify.assert_called_once()
+        message = notify.call_args.args[0]
+        self.assertIn("無法開始分析", message)
+        self.assertIn(".txt 附件", message)
+        self.assertNotIn("empty", message)
+
+    def test_analyze_skips_job_when_another_worker_holds_lock(self):
+        job = rb.create_job("A | CAP", datetime(2026, 12, 10, 18), "m-lock")
+        lock_fh = open(job / ".analyze.lock", "w")
+        fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            with patch.object(rb, "_analyze_unlocked") as worker:
+                rb.analyze(job)
+                worker.assert_not_called()
+        finally:
+            lock_fh.close()
 
     def test_analyze_with_one_engine_failing(self):
         calls = []

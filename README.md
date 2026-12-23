@@ -9,6 +9,8 @@
 ## 排程（launchd）
 - `com.morgan.rounds-brief.poll`：每 5 分鐘透過 Mail.app（Google 帳號，與寄信同一個）唯讀收件匣並分析
 - `com.morgan.rounds-brief.send`：05:00 寄出晨報日期 <= 今天、尚未寄出的晨報（分析未完成最多等 90 分鐘）
+- `com.morgan.rounds-brief.remind`：每天 16:00 在既有 Discord 狀態通知頻道提醒從醫院寄交班資料。
+- 05:00 後若才收到或完成分析，或寄信失敗，輪詢會在待寄工作均處理完後自動補寄；寄送程序共用鎖避免同時重複寄送。
 - 收信時間 < 05:00 → 當天晨報；>= 05:00 → 隔天晨報
 
 ## 共用設定（唯讀）
