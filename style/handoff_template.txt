@@ -1,0 +1,18 @@
+交班清單範本（每床一段，床與床之間空一行）
+- 床號單獨一行，診斷照原本 "*. " 寫法。
+- 下面每個欄位都可留空或整行刪除；有寫的模型才會參考，沒寫的不會推測。
+- 抽血、檢查盡量寫日期並列兩次以上，模型才看得出趨勢。
+- 不要寫姓名、病歷號、身分證字號（防呆會擋下整封信）。
+（以下這一段複製使用，數值是示範）
+
+806
+*. Community acquired pneumonia, right lower lobe
+*. Acute kidney injury
+抽血：12/21 WBC 15.2, CRP 12.4, Cr 2.1, K 5.6, Hb 8.9 → 12/23 WBC 9.8, CRP 4.1, Cr 1.7, K 4.8, Hb 9.2
+檢查：12/20 blood culture: no growth；12/22 CXR: RLL infiltrate 改善
+用藥：ceftriaxone 2 g IV qd (12/20~)；furosemide 20 mg PO qd；insulin glargine 10 U SC hs
+生命徵象：T 37.2 BP 128/76 HR 88 RR 18 SpO2 96% RA（24h 最高體溫 37.5，退燒 2 天）
+進食：軟食，約吃一半
+活動：助行器下床
+管路：Foley、PICC
+備註：預計 12/26 出院，待家屬
